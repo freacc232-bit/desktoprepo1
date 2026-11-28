@@ -1,0 +1,47 @@
+name: Build Anilili for Windows
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/build-windows.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    runs-on: windows-2025
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Prepare compiler and native tools
+        run: |
+          rustup toolchain install 1.99.0 --profile minimal --target wasm32-wasip2
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (-not (Get-Command nasm -ErrorAction SilentlyContinue)) {
+            choco install nasm -y --no-progress
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            "$env:ProgramFiles\NASM" >> $env:GITHUB_PATH
+          }
+          "LIBCLANG_PATH=$env:ProgramFiles\LLVM\bin" >> $env:GITHUB_ENV
+      - name: Install frontend dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Prepare bundled resources and providers
+        run: |
+          foreach ($script in 'fetch-libmpv','fetch-shaders','fetch-filters','prepare-boringssl','build-providers') {
+            node "scripts/$script.mjs"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+      - name: Build Windows installer
+        run: npm run tauri -- build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Anilili-Windows-x64
+          path: target/release/bundle/nsis/*.exe
+          if-no-files-found: error

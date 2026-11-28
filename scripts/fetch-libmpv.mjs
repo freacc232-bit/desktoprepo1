@@ -19,9 +19,9 @@ const root = resolve(import.meta.dirname, "..")
 
 const PINS = {
     "win32-x64": {
-        url: "https://github.com/zhongfly/mpv-winbuild/releases/download/2026-10-03-413ff0b1cd/mpv-dev-lgpl-x86_64-20261003-git-413ff0b1cd.7z",
+        url: "https://github.com/zhongfly/mpv-winbuild/releases/download/2026-11-28-1eab28e7b5/mpv-dev-lgpl-x86_64-20261128-git-1eab28e7b5.7z",
         // Filled on first download; a mismatch afterwards fails the fetch.
-        sha256: "12a9966bad239672c97276f01a9e625504e0b1d1fdcff95256066eeb8ffb1f21",
+        sha256: "dea8e927e319983f6fb1d509e58816db64857addc3d4cfe8014e11d06ff3960b",
         dll: "libmpv-2.dll",
     },
 }

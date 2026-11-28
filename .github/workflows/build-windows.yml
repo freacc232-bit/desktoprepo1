@@ -2,7 +2,7 @@ name: Build Anilili for Windows
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/build-windows.yml', 'scripts/fetch-libmpv.mjs']
+    paths: ['.github/workflows/build-windows.yml', 'scripts/*.mjs']
   workflow_dispatch:
 
 permissions:

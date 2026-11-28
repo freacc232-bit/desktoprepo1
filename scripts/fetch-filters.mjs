@@ -3,6 +3,7 @@
 // EasyList and EasyPrivacy: GPLv3 / CC BY-SA 3.0. uBlock filters: GPLv3.
 // Usage: node scripts/fetch-filters.mjs [--force]
 
+import { execFileSync } from "node:child_process"
 import { existsSync, mkdirSync, writeFileSync } from "node:fs"
 import { join, resolve } from "node:path"
 
@@ -24,9 +25,16 @@ for (const [name, url] of Object.entries(LISTS)) {
     console.log(`${name} already present`)
     continue
   }
-  const response = await fetch(url)
-  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`)
-  const text = await response.text()
+  let text
+  if (process.platform === "win32") {
+    text = execFileSync("curl.exe", ["--fail", "--silent", "--show-error", "--location", "--retry", "3", url], {
+      encoding: "utf8", maxBuffer: 32 * 1024 * 1024,
+    })
+  } else {
+    const response = await fetch(url)
+    if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`)
+    text = await response.text()
+  }
   // A list always opens with its `! Title:` header; anything else is an error page.
   if (!/^\s*(\[.*\]\s*)?! Title:/m.test(text.slice(0, 2000))) throw new Error(`${url}: not a filter list`)
   writeFileSync(path, text)
